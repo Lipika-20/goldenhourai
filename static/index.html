@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoldenHour AI</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:16px;background:#fafafa}
+h1{color:#b45309;margin:0}small{color:#666}
+fieldset{border:1px solid #ddd;border-radius:8px;margin:10px 0;padding:10px;background:#fff}
+legend{font-weight:600}fieldset input,fieldset select{padding:8px;margin:3px 0}
+#log{height:46vh;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0;white-space:pre-wrap}
+.u{color:#1d4ed8;margin:8px 0}.b{margin:8px 0;padding:8px;background:#fff7ed;border-radius:6px}
+.crit{border-left:4px solid #dc2626}
+form{display:flex;gap:8px}input[type=text]{flex:1;padding:10px}button{padding:10px}
+</style></head><body>
+<h1>GoldenHour AI</h1><small>Emergency triage and hospital routing. Not a substitute for a doctor or 108.</small>
+<fieldset><legend>Where is the patient? (real hospitals, needs internet)</legend>
+ <select id="city"></select>
+ <input id="area" type="text" placeholder="Area / locality" size="24"><br>
+ <input id="street" type="text" placeholder="Street / lane / cross / landmark (optional)" size="48"><br>
+ <button type="button" id="gps">Use my GPS</button> <small id="gpsmsg"></small>
+</fieldset>
+<fieldset><legend>Or: offline demo map (invented hospitals, no internet)</legend>
+ <select id="dcity"></select> <select id="zone"></select>
+</fieldset>
+<div id="log"></div>
+<form id="f"><input id="m" type="text" placeholder="Describe the emergency" autocomplete="off"><button>Send</button></form>
+<script>
+let gpsPos=null,DEMO={};
+const sid=Math.random().toString(36).slice(2),log=document.getElementById('log');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const link=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">open map directions</a>');
+const opts=(first,arr)=>`<option value="">${first}</option>`+arr.map(x=>`<option>${x}</option>`).join('');
+fetch('/cities').then(r=>r.json()).then(d=>{DEMO=d.demo;
+ city.innerHTML=opts('-- select city --',d.all);
+ dcity.innerHTML=opts('-- demo city --',Object.keys(d.demo));zone.innerHTML=opts('-- demo area --',[]);});
+dcity.onchange=()=>zone.innerHTML=opts('-- demo area --',DEMO[dcity.value]||[]);
+gps.onclick=()=>{gpsmsg.textContent='locating...';navigator.geolocation.getCurrentPosition(
+ p=>{gpsPos={lat:p.coords.latitude,lon:p.coords.longitude};gpsmsg.textContent='GPS set';},
+ e=>{gpsmsg.textContent=e.code==1?'GPS blocked: allow location for this site (lock icon in the address bar) and turn on Windows Location. Or just type your address.'
+   :e.code==2?'This device cannot get a position (many laptops have no GPS). Type your address instead.':'GPS timed out. Type your address instead.';},
+ {timeout:10000});};
+[city,area,street].forEach(e=>e.oninput=()=>{gpsPos=null;gpsmsg.textContent='';});
+f.onsubmit=async e=>{e.preventDefault();const t=m.value.trim();if(!t)return;m.value='';
+ log.insertAdjacentHTML('beforeend',`<div class="u"></div>`);log.lastChild.textContent='You: '+t;
+ const r=await(await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({message:t,session_id:sid,zone:zone.value,city:city.value,area:area.value,street:street.value,
+   lat:gpsPos?gpsPos.lat:null,lon:gpsPos?gpsPos.lon:null})})).json();
+ log.insertAdjacentHTML('beforeend',`<div class="b ${r.severity=='critical'?'crit':''}"></div>`);log.lastChild.innerHTML=link(r.reply);
+ log.scrollTop=log.scrollHeight;};
+</script></body></html>
