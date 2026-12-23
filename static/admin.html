@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoldenHour AI - hospital duty roster</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;background:#fafafa}h1{color:#b45309}
+input,select{padding:8px;margin:3px}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #ddd;padding:6px;font-size:14px}
+.note{background:#fff7ed;border-left:4px solid #b45309;padding:8px;margin:10px 0}button{padding:8px}</style></head><body>
+<h1>Hospital duty roster</h1>
+<div class="note"><b>For hospital staff.</b> Enter only doctors and times you are allowed to publish, with the doctor's consent. The chatbot shows exactly what is entered here,
+and warns the user when the roster has not been updated for 48 hours. Update it whenever the duty roster changes.</div>
+<p>Admin key: <input id="key" type="password" placeholder="admin key"> <button onclick="load()">Open roster</button> <small id="msg"></small></p>
+<p><b>Step 1.</b> Find the hospital's exact map name: <input id="fcity" placeholder="City"> <input id="farea" placeholder="Area">
+ <button type="button" onclick="findH()">Find hospitals</button> <small id="fmsg"></small></p><div id="found"></div>
+<p><b>Step 2.</b> Add each doctor and shift. The hospital name only needs to be part of the map name (for example <i>Manipal Hospital</i>).</p>
+<form id="f"><input id="hospital" placeholder="Hospital name (as on the map)" size="34">
+<input id="doctor" placeholder="Doctor name" required>
+<select id="specialty"><option>cardiology</option><option>neurology</option><option>trauma</option><option>orthopedics</option><option>burns</option>
+<option>respiratory</option><option>pediatrics</option><option>general</option></select><br>
+<input id="days" placeholder="Days: Mon-Sat, or daily" size="22" required> <input id="start" placeholder="Start 22:00" size="9" required> <input id="end" placeholder="End 08:00" size="9" required>
+<input id="shift" placeholder="Shift (night on-call...)" size="20"> <input id="source" placeholder="Source (who confirmed it)" size="24"> <button>Add or update</button></form>
+<p><b>No real roster yet?</b> For a demonstration you can add a <b>fictional sample roster</b> (24-hour cover, six specialties) for the hospital named in the form above.
+ The chatbot labels it clearly as fictional. <button type="button" onclick="addSample()">Add sample doctors for this hospital</button>
+ <button type="button" onclick="delSamples()">Remove ALL sample entries</button></p>
+<table id="t"></table>
+<script>
+const H=()=>({'Content-Type':'application/json','X-Admin-Key':key.value});
+async function load(){const r=await fetch('/admin/roster',{headers:H()});if(!r.ok){msg.textContent='Wrong key or server error';return;}
+ const rows=await r.json();msg.textContent=rows.length+' entries';
+ t.innerHTML='<tr><th>Hospital</th><th>Doctor</th><th>Specialty</th><th>Days</th><th>Time</th><th>Shift</th><th>Source</th><th>Updated</th><th></th></tr>'+
+ rows.map(x=>`<tr><td>${x.hospital}</td><td>${x.doctor}</td><td>${x.specialty}</td><td>${x.days}</td><td>${x.start}-${x.end}</td><td>${x.shift}</td><td>${x.source}</td><td>${x.updated}</td><td><button onclick="del(${x.id})">Delete</button></td></tr>`).join('');}
+async function findH(){fmsg.textContent='searching...';
+ const r=await fetch('/admin/hospitals?city='+encodeURIComponent(fcity.value)+'&area='+encodeURIComponent(farea.value),{headers:H()});
+ const j=await r.json();if(!r.ok){fmsg.textContent=j.detail||'Error';return;}
+ fmsg.textContent=j.note||(j.hospitals.length+' hospitals: click one to use its name');
+ found.innerHTML=j.hospitals.map(n=>`<button type="button" style="margin:2px" onclick="document.getElementById('hospital').value=this.textContent">${n.replace(/</g,'&lt;')}</button>`).join('');}
+async function addSample(){if(!document.getElementById('hospital').value.trim()){msg.textContent='Type or pick the hospital name first';return;}
+ const r=await fetch('/admin/sample',{method:'POST',headers:H(),body:JSON.stringify({hospital:document.getElementById('hospital').value})});
+ const j=await r.json();msg.textContent=r.ok?j.added+' sample entries added (fictional)':(j.detail||'Error');load();}
+async function delSamples(){const r=await fetch('/admin/sample',{method:'DELETE',headers:H()});const j=await r.json();msg.textContent=j.deleted+' sample entries removed';load();}
+async function del(id){await fetch('/admin/roster/'+id,{method:'DELETE',headers:H()});load();}
+f.onsubmit=async e=>{e.preventDefault();const b={};['hospital','doctor','specialty','days','start','end','shift','source'].forEach(k=>b[k]=document.getElementById(k).value);
+ const r=await fetch('/admin/roster',{method:'POST',headers:H(),body:JSON.stringify(b)});
+ if(!r.ok){msg.textContent=(await r.json()).detail||'Error';return;}f.reset();load();};
+</script></body></html>

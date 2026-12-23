@@ -1,50 +1,50 @@
 n,where,message,expected,severity,category,ambulance,hospital,eta_min,doctor,problem,ambiguous_ok
-1,"Bengaluru, Hoodi, Hoodi Circle",my father has chest pain and is sweating,critical,critical,cardiac,YES,Comfort Multispeciality Hospital,7.6,Cardiologist (heart specialist),,False
+1,"Bengaluru, Hoodi, Hoodi Circle",my father has chest pain and is sweating,critical,critical,cardiac,YES,ITI General Hospital,9.1,Cardiologist (heart specialist),,False
 2,"Bengaluru, Whitefield, ITPL Main Road",my mother is 62 and has chest pain spreading to her left arm,critical,critical,cardiac,YES,Svastha Hospital,4.2,Cardiologist (heart specialist),,False
-3,"Bengaluru, Marathahalli, Outer Ring Road",my husband is 45 and feels chest tightness since morning,urgent,urgent,cardiac,no,Aayug Multi Speciality Hospital,7.2,Cardiologist (heart specialist),,False
+3,"Bengaluru, Marathahalli, Outer Ring Road",my husband is 45 and feels chest tightness since morning,urgent,urgent,cardiac,no,Sakra World,10.3,Cardiologist (heart specialist),,False
 4,"Bengaluru, Bellandur, Sarjapur Road",my grandfather fainted and has chest pain,critical,critical,cardiac,YES,"Government Hospital, Gunjur",10.2,Cardiologist (heart specialist),,False
-5,"Bengaluru, HSR Layout, 27th Main","I have palpitations after drinking coffee, no pain",urgent,urgent,cardiac,no,Jayanagar General Hospital,8.9,Cardiologist (heart specialist),,False
-6,"Pune, Hinjewadi, Phase 1",my uncle is 58 and has chest pain and is sweating a lot,critical,critical,cardiac,YES,Benecare Superspeciality Hospital,9.5,Cardiologist (heart specialist),,False
-7,"Bengaluru, Koramangala, 80 Feet Road",my father's face is drooping on one side and his speech is slurred,critical,critical,stroke,YES,Jayanagar General Hospital,6.8,Neurologist,,False
-8,"Bengaluru, Indiranagar, 100 Feet Road",my mother suddenly cannot speak properly and her right arm is weak,critical,critical,stroke,YES,Jayanagar General Hospital,14.8,Neurologist,,False
-9,"Bengaluru, Jayanagar, 4th Block",sudden numbness on one side of the body for my uncle,critical,critical,stroke,YES,Government Hospital,8.1,Neurologist,,False
-10,"Bengaluru, Hebbal, Bellary Road",my grandmother is suddenly confused and has a facial droop,critical,critical,stroke,YES,Vagus Super Speciality Hospital,6.9,Neurologist,,False
-11,"Kolkata, Salt Lake, Sector 5",my father has slurred speech and a drooping face,critical,critical,stroke,YES,North City Hospital Emergency Unit,2.6,Neurologist,,False
-12,"Bengaluru, Electronic City, Hosur Road","bike accident, he is bleeding heavily",critical,critical,trauma,YES,Anugrahaa Hospital,2.4,Orthopaedic / trauma surgeon,,False
-13,"Bengaluru, Yelahanka, Bellary Road",my son fell from his cycle and his arm looks broken,urgent,urgent,trauma,no,NDR Multi Speciality Hospital,3.0,Orthopaedic / trauma surgeon,,False
-14,"Bengaluru, Mahadevapura, Old Madras Road","I cut my finger with a knife, small cut, bleeding has stopped",minor,minor,trauma,no,Presidency Hospital,0.9,General physician,,False
-15,"Bengaluru, BTM Layout, 2nd Stage","twisted my ankle playing football, a little swelling",minor,minor,trauma,no,Agarwal Eye Hospital,4.8,General physician,,False
-16,"Bengaluru, KR Puram, Old Madras Road","car crash, the driver is unconscious",critical,critical,trauma,YES,Comfort Multispeciality Hospital,8.9,Orthopaedic / trauma surgeon,,False
-17,"Bengaluru, Rajajinagar, Chord Road","my elderly father fell in the bathroom and hit his head, he is vomiting",critical,critical,trauma,YES,Government Hospital,5.9,Orthopaedic / trauma surgeon,,False
-18,"Bengaluru, Bellandur, Outer Ring Road",my son fell and has a small scrape on his knee,minor,minor,trauma,no,Rainbow Childrens Hospital,1.9,General physician,,False
-19,"Lucknow, Gomti Nagar, Vibhuti Khand",my father fell and cannot move his leg,urgent,urgent,trauma,no,Metro Hospital and Trauma Centre,4.1,Orthopaedic / trauma surgeon,,False
-20,"Delhi, Dwarka, Sector 12",my mother is bleeding heavily after a fall,critical,critical,trauma,YES,Satya Multi Speciality Hospital,7.4,Orthopaedic / trauma surgeon,,False
-21,"Mysuru, Vijayanagar, 2nd Stage",small cut on the knee while cycling,minor,minor,trauma,no,Jayalakshmipuram Road,3.4,General physician,,False
-22,"Bengaluru, Malleshwaram, 8th Cross",my son has a burn on his arm from hot oil,minor,minor,burns,no,Supra Diagnostics Spine Care And Ortho Care Hospital,1.8,General physician,,False
-23,"Bengaluru, Banashankari, 2nd Stage","gas cylinder fire, burns on her face and chest",critical,critical,burns,YES,DG Hospital,2.2,Plastic and burns surgeon,,False
-24,"Bengaluru, JP Nagar, 6th Phase","my child spilled hot tea on his hand, it is red but no blisters",minor,minor,burns,no,"Vasan Eye Care Hospital, Sarakki",2.1,General physician,,False
-25,"Bengaluru, Sarjapur Road, Wipro Junction",large burns on both legs from boiling water,critical,critical,burns,YES,Narayana Multispeciality Hospital,4.5,Plastic and burns surgeon,,False
-26,"Mangaluru, Kadri, Kadri Temple Road",burn on her arm from hot oil,minor,minor,burns,no,Prathiba Eye Hospital,1.8,General physician,,False
-27,"Bengaluru, Whitefield, Phoenix Marketcity",my wife is having an asthma attack and can't breathe,critical,critical,breathing,YES,Svastha Hospital,4.2,Pulmonologist / emergency physician,,False
-28,"Bengaluru, Brookefield, Hope Farm Junction",my father is 60 and is breathless after climbing the stairs,urgent,urgent,breathing,no,Indiranagar Government Hospital,12.2,Pulmonologist / emergency physician,,False
-29,"Bengaluru, Kadugodi, Kadugodi Main Road",my baby is choking on a peanut,critical,critical,breathing,YES,Vydehi Institute Of Medical Sciences And Research Centre,9.4,Pulmonologist / emergency physician,,False
-30,"Bengaluru, Basavanagudi, Gandhi Bazaar","mild wheezing at night, he has asthma and an inhaler",urgent,urgent,breathing,no,Sri Lakshmi Multi Speciality Hospital,15.2,Pulmonologist / emergency physician,,False
-31,"Jaipur, Malviya Nagar, JLN Marg",my mother is having an asthma attack and cannot breathe,critical,critical,breathing,YES,KKS Urology and General Hospital,6.5,Pulmonologist / emergency physician,,False
-32,"Bengaluru, Hoodi, Hoodi Circle","headache since morning, mild",minor,minor,mild,no,Aster Women and Children Hospital,4.2,General physician,,False
+5,"Bengaluru, HSR Layout, 27th Main","I have palpitations after drinking coffee, no pain",urgent,urgent,cardiac,no,Hospitec Multispeciality Hospital,6.4,Cardiologist (heart specialist),,False
+6,"Pune, Hinjewadi, Phase 1",my uncle is 58 and has chest pain and is sweating a lot,critical,critical,cardiac,YES,ADITYA BIRLA MULTISPECIALITY HOSPITAL,10.6,Cardiologist (heart specialist),,False
+7,"Bengaluru, Koramangala, 80 Feet Road",my father's face is drooping on one side and his speech is slurred,critical,critical,stroke,YES,Annasawmy Mudaliar General Hospital,12.1,Neurologist,,False
+8,"Bengaluru, Indiranagar, 100 Feet Road",my mother suddenly cannot speak properly and her right arm is weak,critical,critical,stroke,YES,Indiranagar Government Hospital,1.8,Neurologist,,False
+9,"Bengaluru, Jayanagar, 4th Block",sudden numbness on one side of the body for my uncle,critical,critical,stroke,YES,"Government Hospital, Banglore",8.1,Neurologist,,False
+10,"Bengaluru, Hebbal, Bellary Road",my grandmother is suddenly confused and has a facial droop,critical,critical,stroke,YES,Vagus Super Speciality Hospital,7.3,Neurologist,,False
+11,"Kolkata, Salt Lake, Sector 5",my father has slurred speech and a drooping face,critical,critical,stroke,YES,New Town Nursing Home,8.6,Neurologist,,False
+12,"Bengaluru, Electronic City, Hosur Road","bike accident, he is bleeding heavily",critical,critical,trauma,YES,Hospitec Multispeciality Hospital,3.1,Orthopaedic / trauma surgeon,,False
+13,"Bengaluru, Yelahanka, Bellary Road",my son fell from his cycle and his arm looks broken,urgent,urgent,trauma,no,Deeksha Orthopaedic Hospital,1.6,Orthopaedic / trauma surgeon,,False
+14,"Bengaluru, Mahadevapura, Old Madras Road","I cut my finger with a knife, small cut, bleeding has stopped",minor,minor,trauma,no,Aster Women and Children Hospital,4.5,General physician,,False
+15,"Bengaluru, BTM Layout, 2nd Stage","twisted my ankle playing football, a little swelling",minor,minor,trauma,no,Keva Ayurveda Health Care Pvt Ltd,0.8,General physician,,False
+16,"Bengaluru, KR Puram, Old Madras Road","car crash, the driver is unconscious",critical,critical,trauma,YES,Manipal Hospitals,13.2,Orthopaedic / trauma surgeon,,False
+17,"Bengaluru, Rajajinagar, Chord Road","my elderly father fell in the bathroom and hit his head, he is vomiting",critical,critical,trauma,YES,Mahaveer Ortho Care Speciality Centre,7.0,Orthopaedic / trauma surgeon,,False
+18,"Bengaluru, Bellandur, Outer Ring Road",my son fell and has a small scrape on his knee,minor,minor,trauma,no,Dr Ganesh Medical and Diabetic Clinic,6.0,General physician,,False
+19,"Lucknow, Gomti Nagar, Vibhuti Khand",my father fell and cannot move his leg,urgent,urgent,trauma,no,Centre For Neurosciences and Trauma,5.3,Orthopaedic / trauma surgeon,,False
+20,"Delhi, Dwarka, Sector 12",my mother is bleeding heavily after a fall,critical,critical,trauma,YES,Bensups Hospital,0.7,Orthopaedic / trauma surgeon,,False
+21,"Mysuru, Vijayanagar, 2nd Stage",small cut on the knee while cycling,minor,minor,trauma,no,Railway Hospital,5.8,General physician,,False
+22,"Bengaluru, Malleshwaram, 8th Cross",my son has a burn on his arm from hot oil,minor,minor,burns,no,Jupiter Hospital And Institute Of Vascular Surgery,0.2,General physician,,False
+23,"Bengaluru, Banashankari, 2nd Stage","gas cylinder fire, burns on her face and chest",critical,critical,burns,YES,Banashankari Referral Hospital,1.8,Plastic and burns surgeon,,False
+24,"Bengaluru, JP Nagar, 6th Phase","my child spilled hot tea on his hand, it is red but no blisters",minor,minor,burns,no,Cloudnine Hospital,4.3,General physician,,False
+25,"Bengaluru, Sarjapur Road, Wipro Junction",large burns on both legs from boiling water,critical,critical,burns,YES,Agarwal Eye Hospital,2.2,Plastic and burns surgeon,,False
+26,"Mangaluru, Kadri, Kadri Temple Road",burn on her arm from hot oil,minor,minor,burns,no,Tejaswini Hospital,1.3,General physician,,False
+27,"Bengaluru, Whitefield, Phoenix Marketcity",my wife is having an asthma attack and can't breathe,critical,critical,breathing,YES,Aayug Multi Speciality Hospital,10.6,Pulmonologist / emergency physician,,False
+28,"Bengaluru, Brookefield, Hope Farm Junction",my father is 60 and is breathless after climbing the stairs,urgent,urgent,breathing,no,Bhagavathi Multi Speciality Hospital,17.1,Pulmonologist / emergency physician,,False
+29,"Bengaluru, Kadugodi, Kadugodi Main Road",my baby is choking on a peanut,critical,critical,breathing,YES,Svastha Hospital,4.8,Pulmonologist / emergency physician,,False
+30,"Bengaluru, Basavanagudi, Gandhi Bazaar","mild wheezing at night, he has asthma and an inhaler",urgent,urgent,breathing,no,Rajalakshmi Multispeciality Hospital,5.8,Pulmonologist / emergency physician,,False
+31,"Jaipur, Malviya Nagar, JLN Marg",my mother is having an asthma attack and cannot breathe,critical,critical,breathing,YES,Krishna Heart and General Hospital,8.8,Pulmonologist / emergency physician,,False
+32,"Bengaluru, Hoodi, Hoodi Circle","headache since morning, mild",minor,minor,mild,no,Kids Health Link,3.9,General physician,,False
 33,"Bengaluru, Whitefield, ITPL Main Road",my daughter has fever and a cold since yesterday,minor,minor,mild,no,Svastha Hospital,4.2,General physician,,False
-34,"Bengaluru, Marathahalli, Marathahalli Bridge",stomach ache and nausea after eating outside,minor,minor,mild,no,ESI Dispensary,9.1,General physician,,False
+34,"Bengaluru, Marathahalli, Marathahalli Bridge",stomach ache and nausea after eating outside,minor,minor,mild,no,MGA Hospital,5.0,General physician,,False
 35,"Bengaluru, Kengeri, Mysore Road",my 6 month old baby has a very high fever,urgent,urgent,mild,no,"Vasan Eye Care Hospital, Rajarajeswari Nagar",6.2,General physician,,False
-36,"Bengaluru, Yeshwanthpur, Tumkur Road",vomiting blood since an hour and severe stomach pain,critical,critical,mild,YES,ESI Hospital Malleshwaram Branch,1.7,General physician,,False
-37,"Bengaluru, Banashankari, Kanakapura Road",cough and sore throat since yesterday,minor,minor,mild,no,Cloud Nine Fertility,2.1,General physician,,False
+36,"Bengaluru, Yeshwanthpur, Tumkur Road",vomiting blood since an hour and severe stomach pain,critical,critical,mild,YES,Kala Hospital,2.0,General physician,,False
+37,"Bengaluru, Banashankari, Kanakapura Road",cough and sore throat since yesterday,minor,minor,mild,no,Healing Hands Advanced Physiotherapy Clinic,0.7,General physician,,False
 38,"Kochi, Edappally, NH 66",fever and cold since yesterday,minor,minor,mild,no,MAJ Hospital,0.8,General physician,,False
-39,"Chennai, T Nagar, Usman Road",my friend is unconscious and not responding,critical,critical,other,YES,S.V. Bone And Joint Hospital,2.4,Emergency physician / general physician,,False
-40,"Hyderabad, Gachibowli, DLF Road",my brother is having a seizure,critical,critical,other,YES,Kakatiya Hospital,3.6,Emergency physician / general physician,,False
-41,"Mumbai, Andheri, Andheri West",he has stopped breathing,critical,critical,other,YES,Thunga,3.7,Emergency physician / general physician,,False
-42,"Bengaluru, Whitefield",I feel weird and kind of off,unknown,unknown,other,no,Svastha Hospital,4.2,Emergency physician / general physician,,True
+39,"Chennai, T Nagar, Usman Road",my friend is unconscious and not responding,critical,critical,other,YES,Women and Children Foundation,1.2,Emergency physician / general physician,,False
+40,"Hyderabad, Gachibowli, DLF Road",my brother is having a seizure,critical,critical,other,YES,Rajitha Hospital,2.4,Emergency physician / general physician,,False
+41,"Mumbai, Andheri, Andheri West",he has stopped breathing,critical,critical,other,YES,Sangita Maternity Surgical and Diagnostic Centre,1.6,Emergency physician / general physician,,False
+42,"Bengaluru, Whitefield",I feel weird and kind of off,unknown,unknown,other,no,New Life Hospital bangalore,2.5,Emergency physician / general physician,,True
 43,"Bengaluru, Hoodi","something is wrong with my friend, please help",unknown,unknown,other,no,Aster Women and Children Hospital,3.2,Emergency physician / general physician,,True
 44,no location,my father has chest pain and is sweating,critical,critical,cardiac,YES,,,Cardiologist (heart specialist),,False
 45,"Bengaluru, Whitefield, ITPL Main Road","my name is Ravi Kumar, my mother has chest pain and is sweating, call 9876543210",critical,critical,cardiac,YES,Svastha Hospital,4.2,Cardiologist (heart specialist),,False
-46,"Bengaluru, Hoodi, Near SAP Labs, Whitefield Road",my friend is breathless and cannot speak a full sentence,critical,critical,stroke,YES,Comfort Multispeciality Hospital,8.4,Neurologist,,False
+46,"Bengaluru, Hoodi, Near SAP Labs, Whitefield Road",my friend is breathless and cannot speak a full sentence,critical,critical,stroke,YES,OJUS Multi Speciality Hospital,16.0,Neurologist,,False
 47,DEMO Whitefield,my father has chest pain and is sweating,critical,critical,cardiac,YES,St. Mary's Multispecialty (demo),28.8,Cardiologist (heart specialist),,False
 48,DEMO Andheri,my son has a burn on his arm from hot oil,minor,minor,burns,no,Central Trauma Centre (demo),4.6,General physician,,False
 49,DEMO Koramangala,"bike accident, he is bleeding heavily",critical,critical,trauma,YES,St. Mary's Multispecialty (demo),1.5,Orthopaedic / trauma surgeon,,False

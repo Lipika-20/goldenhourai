@@ -1,5 +1,5 @@
 """Offline DEMO data: simulated hospitals on a simulated road graph for several cities.
-Area names and coordinates are real-ish; the hospitals are invented (marked '(demo)')."""
+Area names and coordinates are real-ish; the hospitals are invented (the reply shows a DEMO MAP banner)."""
 import math
 
 CITY_NAMES = ["Bengaluru", "Chennai", "Hyderabad", "Mumbai", "Delhi", "Pune", "Kolkata", "Ahmedabad", "Jaipur",
@@ -81,7 +81,7 @@ for city, (code, areas) in CITY_SPECS.items():
         blat, blon = areas[names[(j * 5 + 1) % len(names)]]
         hid = f"{code}-H{j + 1}"
         nodes[hid] = xy(blat + 0.008 * math.sin(j * 1.3 + 1), blon + 0.008 * math.cos(j * 1.3 + 1))
-        HOSPITALS[hid] = {"name": f"{hname} (demo)", "beds": beds, "specialties": specs, "city": city}
+        HOSPITALS[hid] = {"name": hname, "beds": beds, "specialties": specs, "city": city}
         hids.append(hid)
     CITIES[city] = {"areas": names, "nodes": nodes, "graph": _build_graph(nodes), "hospitals": hids}
     for a in names:

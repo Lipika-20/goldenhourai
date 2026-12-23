@@ -1,0 +1,5 @@
+# Verified doctor roster for REAL hospitals (optional). One doctor per line. Lines starting with # are ignored.
+# Only enter names and times that you have checked on the hospital's own website or by phone, and keep the source.
+# hospital_contains = part of the hospital name as it appears on the map, specialty = cardiology, neurology, trauma,
+# orthopedics, burns, respiratory, pediatrics or general, days = Mon-Sat or Mon,Wed,Fri or daily, start/end = 24-hour times.
+hospital_contains,doctor,specialty,days,start,end,source

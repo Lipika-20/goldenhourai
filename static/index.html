@@ -5,28 +5,42 @@ body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:16px
 h1{color:#b45309;margin:0}small{color:#666}
 fieldset{border:1px solid #ddd;border-radius:8px;margin:10px 0;padding:10px;background:#fff}
 legend{font-weight:600}fieldset input,fieldset select{padding:8px;margin:3px 0}
-#log{height:46vh;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0;white-space:pre-wrap}
+#log{height:44vh;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0;white-space:pre-wrap}
 .u{color:#1d4ed8;margin:8px 0}.b{margin:8px 0;padding:8px;background:#fff7ed;border-radius:6px}
-.crit{border-left:4px solid #dc2626}
+.crit{border-left:4px solid #dc2626}.loc{margin-top:8px;padding-top:6px;border-top:1px dashed #d6b88a;font-size:1.05em}
 form{display:flex;gap:8px}input[type=text]{flex:1;padding:10px}button{padding:10px}
+#mic{background:#b45309;color:#fff;border:0;border-radius:6px;font-weight:600}
 </style></head><body>
 <h1>GoldenHour AI</h1><small>Emergency triage and hospital routing. Not a substitute for a doctor or 108.</small>
 <fieldset><legend>Where is the patient? (real hospitals, needs internet)</legend>
  <select id="city"></select>
  <input id="area" type="text" placeholder="Area / locality" size="24"><br>
  <input id="street" type="text" placeholder="Street / lane / cross / landmark (optional)" size="48"><br>
+ <input id="prefer" type="text" placeholder="Preferred hospital (optional)" size="30">
  <button type="button" id="gps">Use my GPS</button> <small id="gpsmsg"></small>
 </fieldset>
 <fieldset><legend>Or: offline demo map (invented hospitals, no internet)</legend>
  <select id="dcity"></select> <select id="zone"></select>
 </fieldset>
+<fieldset><legend>Voice and language</legend>
+ <select id="lang"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="kn">ಕನ್ನಡ (Kannada)</option>
+  <option value="ta">தமிழ் (Tamil)</option><option value="te">తెలుగు (Telugu)</option><option value="ml">മലയാളം (Malayalam)</option></select>
+ <label><input type="checkbox" id="readaloud" checked> Read the answer aloud</label>
+ <select id="when" title="For the demo: pretend it is another time, to see doctor availability change">
+  <option value="now">Time: now</option><option value="night">Simulate night (2:00 AM)</option>
+  <option value="evening">Simulate evening (7:00 PM)</option><option value="sunday">Simulate Sunday (11:00 AM)</option></select><br>
+ <small id="voicemsg">Press the microphone and speak. Voice input works in Chrome or Edge with internet.</small>
+</fieldset>
 <div id="log"></div>
-<form id="f"><input id="m" type="text" placeholder="Describe the emergency" autocomplete="off"><button>Send</button></form>
+<form id="f"><input id="m" type="text" placeholder="Describe the emergency, or press the microphone" autocomplete="off"><button>Send</button>
+ <button type="button" id="mic">🎤 Speak</button>
+ <button type="button" id="newcase" title="Forget the previous emergency and start a new one">New case</button></form>
 <script>
-let gpsPos=null,DEMO={};
-const sid=Math.random().toString(36).slice(2),log=document.getElementById('log');
+let gpsPos=null,DEMO={},altsList=[],sid=Math.random().toString(36).slice(2);
+const log=document.getElementById('log'),BCP={en:'en-IN',hi:'hi-IN',kn:'kn-IN',ta:'ta-IN',te:'te-IN',ml:'ml-IN'};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const link=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">open map directions</a>');
+const link=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,u=>'<a href="'+u+'" target="_blank">'+(u.includes('google.com/maps')?'open map directions':'open the eSanjeevani page')+'</a>')
+ .replace(/\(tel:([+0-9]+)\)/g,'(<a href="tel:$1">tap to call</a>)');
 const opts=(first,arr)=>`<option value="">${first}</option>`+arr.map(x=>`<option>${x}</option>`).join('');
 fetch('/cities').then(r=>r.json()).then(d=>{DEMO=d.demo;
  city.innerHTML=opts('-- select city --',d.all);
@@ -38,11 +52,42 @@ gps.onclick=()=>{gpsmsg.textContent='locating...';navigator.geolocation.getCurre
    :e.code==2?'This device cannot get a position (many laptops have no GPS). Type your address instead.':'GPS timed out. Type your address instead.';},
  {timeout:10000});};
 [city,area,street].forEach(e=>e.oninput=()=>{gpsPos=null;gpsmsg.textContent='';});
-f.onsubmit=async e=>{e.preventDefault();const t=m.value.trim();if(!t)return;m.value='';
+function speak(text,code){
+ if(!window.speechSynthesis||!text)return;speechSynthesis.cancel();voicemsg.textContent='';
+ const u=new SpeechSynthesisUtterance(text);u.lang=code;const vs=speechSynthesis.getVoices();
+ const v=vs.find(x=>x.lang.replace('_','-')===code)||vs.find(x=>x.lang.toLowerCase().startsWith(code.slice(0,2)));
+ if(v)u.voice=v;else if(vs.length&&!code.startsWith('en'))voicemsg.textContent='No '+lang.options[lang.selectedIndex].text+' voice is installed on this device, so the answer is shown as text only.';
+ u.rate=0.95;speechSynthesis.speak(u);}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=false;
+mic.onclick=()=>{
+ if(!SR){voicemsg.textContent='Voice input needs Chrome or Edge. Please type instead.';return;}
+ if(listening)return;
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ const rec=new SR();rec.lang=BCP[lang.value];rec.maxAlternatives=3;rec.continuous=false;rec.interimResults=true;
+ let finalText='',gotAlts=[];listening=true;mic.disabled=true;voicemsg.textContent='Listening... speak, then pause';
+ rec.onresult=e=>{let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
+   if(r.isFinal){finalText+=(finalText?' ':'')+r[0].transcript.trim();for(let j=1;j<r.length;j++)gotAlts.push(r[j].transcript);}
+   else interim+=r[0].transcript;}
+  m.value=(finalText+' '+interim).trim();};      // only shown in the box while you speak: nothing is sent yet
+ rec.onerror=e=>{voicemsg.textContent='I could not hear you ('+e.error+'). Press the microphone and try again, or type.';};
+ rec.onend=()=>{listening=false;mic.disabled=false;
+  if(finalText){altsList=gotAlts;voicemsg.textContent='';m.value=finalText;      // sent exactly once, when you stop speaking
+   f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true}));}
+  else if(!voicemsg.textContent.startsWith('I could not'))voicemsg.textContent='No speech heard. Press the microphone and try again.';};
+ rec.start();};
+newcase.onclick=()=>{sid=Math.random().toString(36).slice(2);if(window.speechSynthesis)speechSynthesis.cancel();
+ log.innerHTML='<div class="u">New case started. The previous emergency has been forgotten.</div>';m.focus();};
+let busy=false;
+f.onsubmit=async e=>{e.preventDefault();if(busy)return;const t=m.value.trim();if(!t)return;busy=true;m.value='';try{
  log.insertAdjacentHTML('beforeend',`<div class="u"></div>`);log.lastChild.textContent='You: '+t;
  const r=await(await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({message:t,session_id:sid,zone:zone.value,city:city.value,area:area.value,street:street.value,
-   lat:gpsPos?gpsPos.lat:null,lon:gpsPos?gpsPos.lon:null})})).json();
- log.insertAdjacentHTML('beforeend',`<div class="b ${r.severity=='critical'?'crit':''}"></div>`);log.lastChild.innerHTML=link(r.reply);
- log.scrollTop=log.scrollHeight;};
+  body:JSON.stringify({message:t,session_id:sid,zone:zone.value,city:city.value,area:area.value,street:street.value,prefer:prefer.value,
+   lang:lang.value,when:when.value,alts:altsList,lat:gpsPos?gpsPos.lat:null,lon:gpsPos?gpsPos.lon:null})})).json();
+ altsList=[];
+ const local=lang.value!=='en'?`<div class="loc">${esc(r.reply_local||r.spoken)}</div>`:'';
+ log.insertAdjacentHTML('beforeend',`<div class="b ${r.severity=='critical'?'crit':''}"></div>`);log.lastChild.innerHTML=link(r.reply)+local;
+ if(readaloud.checked)speak(r.spoken,BCP[lang.value]);
+ log.scrollTop=log.scrollHeight;}catch(err){log.insertAdjacentHTML('beforeend','<div class="b">Sorry, something went wrong. Please try again or call 108.</div>');}finally{busy=false;}};
 </script></body></html>

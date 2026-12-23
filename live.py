@@ -42,7 +42,7 @@ def haversine_km(lat1, lon1, lat2, lon2):
     a = math.sin((lat2 - lat1) * p / 2) ** 2 + math.cos(lat1 * p) * math.cos(lat2 * p) * math.sin((lon2 - lon1) * p / 2) ** 2
     return 12742 * math.asin(math.sqrt(a))
 
-def geocode(text):
+def _geocode_online(text):
     """{lat, lon} / None if the place does not exist / LiveError if no geocoder could be reached or understood."""
     errors = []
     try:
@@ -67,6 +67,16 @@ def geocode(text):
         errors.append(f"photon.komoot.io: bad reply ({type(e).__name__}: {e})")
     raise LiveError(" | ".join(errors))
 
+# ---- facilities that are not suitable for an emergency ----
+NON_ER = re.compile(r"\beyes?\b|netra|nethra|optical|dental|dentist|\bdent\w*|skin|derma|fertility|\bivf\b|physio|ayurved|homeo|cosmetic|\bhair\b|\bent\b|maternity|women|diagnostic|laborator")
+POLY = re.compile(r"poly ?clinic|\bclinic\b|nursing home|dispensary|health ?centre")
+
+def unsuitable(h, severity):
+    """Eye, dental, fertility, skin... hospitals are never suggested; clinics and nursing homes are not suggested for critical or urgent cases."""
+    n = (h.get("name") or "").lower()
+    if NON_ER.search(n) and "multi" not in n: return True
+    return severity in ("critical", "urgent") and bool(POLY.search(n))
+
 # ---- capability inference from OSM tags and hospital names ----
 NAME_KEYS = {"cardiology": r"heart|cardi", "neurology": r"neuro|brain|stroke", "trauma": r"trauma|ortho|accident",
              "burns": r"burn|plastic", "respiratory": r"chest|lung|pulmo|respir", "pediatrics": r"child|paed|pedia"}
@@ -81,7 +91,7 @@ def infer_specialties(tags):
     explicit = {s for s, rx in NAME_KEYS.items() if re.search(rx, name)}
     for v in re.split(r"[;,]", tags.get("healthcare:speciality", "")):
         if v.strip() in TAG_MAP: explicit.add(TAG_MAP[v.strip()])
-    broad = bool(re.search(BROAD, name))
+    broad = bool(re.search(BROAD, name)) and not NON_ER.search(name)   # an eye hospital is not a multispecialty hospital
     return explicit, broad, explicit | {"general"} | (BROAD_SET if broad else set())
 
 def parse_hospitals(elements):
@@ -95,7 +105,7 @@ def parse_hospitals(elements):
         seen.add(name.lower())
         explicit, broad, specs = infer_specialties(tags)
         out.append({"id": f"{e['type'][0]}{e['id']}", "name": name, "lat": lat, "lon": lon,
-                    "emergency": tags.get("emergency", ""), "phone": tags.get("phone") or tags.get("contact:phone", ""),
+                    "emergency": tags.get("emergency", ""), "phone": tags.get("phone") or tags.get("contact:phone", ""), "hours": tags.get("opening_hours", ""),
                     "explicit": explicit, "broad": broad, "specialties": specs})
     return out
 
@@ -156,8 +166,24 @@ def find_hospitals(lat, lon):
     if errors: raise LiveError(" | ".join(errors[-3:]))
     return []
 
-def shortlist(hs, lat, lon, capable):
-    srt = sorted(hs, key=lambda h: haversine_km(lat, lon, h["lat"], h["lon"]))
+def name_matches(query, name):
+    """True if every word of the query appears in the hospital name (case-insensitive, ignores any bracketed note)."""
+    words = [w for w in re.split(r"\W+", (query or "").lower()) if len(w) > 1]
+    name = re.sub(r"\(demo\)", "", (name or "").lower())
+    return bool(words) and all(w in name for w in words)
+
+def match_name(hs, query, lat, lon, limit=3):
+    out = [h for h in hs if name_matches(query, h["name"])]
+    return sorted(out, key=lambda h: haversine_km(lat, lon, h["lat"], h["lon"]))[:limit]
+
+def phone_link(phone):
+    """Digits for a tel: link, taken only from the map data. Empty string if the number looks unusable."""
+    first = re.split(r"[;,/]", phone or "")[0].strip()
+    digits = re.sub(r"\D", "", first)
+    return (("+" if first.startswith("+") else "") + digits) if len(digits) >= 6 else ""
+
+def shortlist(hs, lat, lon, capable, severity=None):
+    srt = sorted([h for h in hs if not unsuitable(h, severity)] or hs, key=lambda h: haversine_km(lat, lon, h["lat"], h["lon"]))
     pick = srt[:6] + [h for h in srt if h["id"] in capable][:6]
     seen, out = set(), []
     for h in pick:
@@ -170,7 +196,54 @@ def drive_minutes(lat, lon, cands):
     row = d["durations"][0][1:]
     return {h["id"]: s / 60 for h, s in zip(cands, row) if s is not None}
 
-def rank(cands, times, capable, cat, severity):
+_D = ["mo", "tu", "we", "th", "fr", "sa", "su"]
+
+def _dayset(s):
+    out = set()
+    for part in s.split(","):
+        part = part.strip()
+        if "-" in part:
+            a, b = (x.strip()[:2] for x in part.split("-", 1))
+            if a in _D and b in _D:
+                i = _D.index(a)
+                while True:
+                    out.add(i)
+                    if i == _D.index(b): break
+                    i = (i + 1) % 7
+        elif part[:2] in _D: out.add(_D.index(part[:2]))
+    return out
+
+def is_24h(hours):
+    return (hours or "").strip().lower().replace(" ", "") in ("24/7", "mo-su00:00-24:00", "mo-su00:00-23:59")
+
+def open_state(hours, dt):
+    """True / False / None (unknown) from an OpenStreetMap opening_hours text. Only simple forms are understood."""
+    h = (hours or "").strip().lower()
+    if not h: return None
+    if is_24h(h): return True
+    d, t = dt.weekday(), dt.hour * 60 + dt.minute
+    state, parsed = None, False
+    for rule in h.split(";"):
+        rule = rule.strip()
+        if not rule: continue
+        m = re.match(r"^((?:[a-z]{2}(?:\s*-\s*[a-z]{2})?\s*,?\s*)*)\s*(off|closed|[\d:,\s\-]+)$", rule)
+        if not m: return None                     # holidays, months, anything else: do not guess
+        if any(tk not in _D for tk in re.findall(r"[a-z]{2}", m.group(1))): return None   # 'PH' (public holiday) etc.: do not guess
+        days = _dayset(m.group(1)) if m.group(1).strip() else set(range(7))
+        body = m.group(2).strip()
+        parsed = True
+        if d not in days: continue
+        if body in ("off", "closed"): state = False; continue
+        ok = False
+        for iv in body.split(","):
+            mm = re.match(r"^\s*(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*$", iv)
+            if not mm: return None
+            s, e = int(mm[1]) * 60 + int(mm[2]), int(mm[3]) * 60 + int(mm[4])
+            if (s <= t < e) or (s > e and (t >= s or t < e)): ok = True
+        state = ok
+    return state if state is not None else (False if parsed else None)
+
+def rank(cands, times, capable, cat, severity, when=None):
     """Lower score is better: drive time plus penalties for unconfirmed capability / no emergency department."""
     need = NEED_MAP.get(cat, "general")
     out = []
@@ -185,5 +258,59 @@ def rank(cands, times, capable, cat, severity):
         if severity in ("critical", "urgent"):
             if h["emergency"] == "no": score += 20
             elif h["emergency"] != "yes": score += 3
+        if severity in ("critical", "urgent") and when is not None:      # night-aware: use the hospital's real opening hours
+            st = open_state(h.get("hours"), when)
+            if st is False: score += 30; note = "; ".join(x for x in (note, "closed at this time per map data, confirm by phone") if x)
+            elif st is True: note = "; ".join(x for x in (note, "open 24 hours per map data" if is_24h(h.get("hours")) else "open now per map data") if x)
         out.append({**h, "eta_min": round(t, 1), "score": round(score, 1), "note": note})
     return sorted(out, key=lambda x: x["score"])
+
+
+def _segment(lat0, lon0, lat1, lon1, lat, lon):
+    """Distance (km) of a point from the straight route, and how far along the route it lies (0 = start, 1 = destination)."""
+    kx, ky = 111.32 * math.cos(math.radians(lat0)), 110.57
+    ax, ay, bx, by, px, py = 0, 0, (lon1 - lon0) * kx, (lat1 - lat0) * ky, (lon - lon0) * kx, (lat - lat0) * ky
+    L2 = bx * bx + by * by
+    f = 0 if L2 == 0 else max(0.0, min(1.0, (px * bx + py * by) / L2))
+    return math.hypot(px - f * bx, py - f * by), f
+
+def backup_options(hs, lat, lon, dest):
+    """Closest-to-the-patient hospital along the route; the corridor is widened (1.5, 3, 5 km) until one is found."""
+    for km in (1.5, 3.0, 5.0):
+        found = en_route(hs, lat, lon, dest, km)
+        if found: return found[0]
+    return None
+
+def en_route(hs, lat, lon, dest, max_km=1.5):
+    """Backup hospitals close to the route to the chosen hospital, nearest to the patient first.
+    The patent only lists facilities along a route; here a facility is kept only if it is not marked as having no emergency department."""
+    out = []
+    for h in hs:
+        if h["id"] == dest["id"] or h.get("emergency") == "no" or unsuitable(h, "critical"): continue
+        d, f = _segment(lat, lon, dest["lat"], dest["lon"], h["lat"], h["lon"])
+        if d <= max_km and 0.05 <= f <= 0.95: out.append((f, d, h))
+    return [dict(h, off_route_km=round(d, 1)) for f, d, h in sorted(out, key=lambda x: x[0])]
+
+
+GEO_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geocode_cache.json")
+
+def _geo_load():
+    try:
+        with open(GEO_CACHE, encoding="utf-8") as f: return json.load(f)
+    except Exception: return {}
+
+def geocode(text):
+    """Place lookup. Every successful lookup is saved, so a place used before still works when the internet fails."""
+    key = text.strip().lower()
+    try:
+        g = _geocode_online(text)
+    except LiveError:
+        saved = _geo_load().get(key)
+        if saved: return saved
+        raise
+    if g:
+        d = _geo_load(); d[key] = g
+        try:
+            with open(GEO_CACHE, "w", encoding="utf-8") as f: json.dump(d, f)
+        except OSError: pass
+    return g

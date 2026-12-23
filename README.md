@@ -37,10 +37,21 @@ Optional friendlier wording: set the environment variable OPENAI_API_KEY (never 
 
 ## Modes
 - **Live mode:** real hospitals and driving times from OpenStreetMap (needs internet). Enter city, area and street, or use GPS.
-- **Offline demo map:** invented hospitals marked (demo), works without internet.
+- **Offline demo map:** invented hospitals (the reply starts with a DEMO MAP banner), works without internet. For real hospitals use the live boxes; run `python prepare_offline.py` once with internet so the same places also work offline.
 
 ## Test your own cases
 Add one case per line to `my_cases.txt`, then run `python run_my_cases.py` (add `--full` for whole replies).
 
 ## Limitations
 Keyword-based symptom extraction; hospital capability in live mode is inferred from names; no real-time bed data; triage rules are not clinically validated.
+
+## Evidence for each course outcome
+Run `python show_cos.py "my father has chest pain and is sweating" Indiranagar` to print what each CO did for one message
+(the chat page shows the same under 'How it decided (CO1 to CO5)').
+
+## Voice, doctors and backup hospital
+- **Voice:** choose a language (English, Hindi, Kannada, Tamil, Telugu, Malayalam), press the microphone and speak; the answer is also read aloud. Word lists are in `voice.py` (starter set, needs native-speaker review).
+- **Doctor to consult, with alternatives:** `doctors.py` (demo roster for the offline map; add verified real doctors in `doctors.csv`).
+- **Backup hospital on the route** and **danger words from the recogniser's other guesses**: see `agent.py` and `live.py`.
+- **Hospital duty roster:** hospital staff open `/admin` (set `ROSTER_ADMIN_KEY` first) and enter their own on-call doctors, day and night; the chatbot shows them and warns when a roster is more than 48 hours old.
+- Checks: `python test_features.py`

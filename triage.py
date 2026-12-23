@@ -13,9 +13,10 @@ TREE = {"name": "root", "children": [
          {"name": "stroke_urgent", "severity": "urgent", "keywords": [], "default": True}]},
     {"name": "trauma", "keywords": ["accident", "bleeding", "fracture", "broken", "fell", "head injury", "crash", "stab",
                                     "hit his head", "hit her head", "hit my head", "hit their head", "hit head", "hit the head", "banged his head", "banged her head",
-                                    "cut", "sprain", "twisted", "bruise", "scrape", "hit his head", "hit her head", "hit head"],
+                                    "cut", "sprain", "twisted", "bruise", "scrape", "blood loss", "lots of blood", "too much blood", "losing blood", "hit his head", "hit her head", "hit head"],
      "children": [
-         {"name": "trauma_critical", "severity": "critical", "keywords": ["heavily", "head injury", "unconscious", "crash", "stab", "knife wound", "knife attack", "gunshot"]},
+         {"name": "trauma_critical", "severity": "critical", "keywords": ["heavily", "head injury", "unconscious", "crash", "stab", "knife wound", "knife attack", "gunshot", "severe accident", "serious accident", "major accident", "bad accident",
+                                                                     "road accident", "hit by a car", "hit by a truck", "hit by a bus", "run over"]},
          {"name": "trauma_minor", "severity": "minor", "keywords": ["small cut", "minor cut", "cut my finger", "cut his finger", "cut her finger", "finger cut", "paper cut", "bruise", "sprain", "twisted", "scrape", "scratch"]},
          {"name": "trauma_urgent", "severity": "urgent", "keywords": [], "default": True}]},
     {"name": "burns", "keywords": ["burn", "scald", "fire", "hot oil", "hot water", "hot tea", "hot milk", "boiling", "spilled hot"],
